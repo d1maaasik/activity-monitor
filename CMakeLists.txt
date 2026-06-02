@@ -24,6 +24,8 @@ qt_add_executable(UIRS_6SEM
     applicationcontroller.h
     sessionmanager.cpp
     sessionmanager.h
+    statisticsmanager.cpp
+    statisticsmanager.h
 )
 
 target_link_libraries(UIRS_6SEM PRIVATE

@@ -1,13 +1,18 @@
 #include "mainwindow.h"
 
 #include <QApplication>
+#include <QSqlDatabase>
+#include <QDebug>
 
 int main(int argc, char *argv[])
 {
-    QApplication app(argc, argv);
+    QApplication a(argc, argv);
 
-    MainWindow window;
-    window.show();
+    qDebug() << "Available SQL drivers:";
+    qDebug() << QSqlDatabase::drivers();
 
-    return app.exec();
+    MainWindow w;
+    w.show();
+
+    return a.exec();
 }

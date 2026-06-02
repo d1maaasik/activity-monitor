@@ -1,11 +1,14 @@
 #include "mainwindow.h"
-
+#include <QTableWidgetItem>
+#include "statisticsmanager.h"
 #include <QFormLayout>
 #include <QGroupBox>
 #include <QLabel>
 #include <QTextEdit>
 #include <QVBoxLayout>
 #include <QWidget>
+#include <QHeaderView>
+
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -31,6 +34,29 @@ MainWindow::MainWindow(QWidget *parent)
         m_logOutput->append("Ошибка инициализации БД: " + m_controller->databaseError());
     } else {
         m_logOutput->append("Приложение запущено.");
+    }
+    StatisticsManager statsManager;
+
+    QList<AppStats> stats =
+        statsManager.getAppStatistics();
+
+    m_statisticsTable->setRowCount(stats.size());
+
+    int row = 0;
+
+    for (const AppStats &item : stats)
+    {
+        auto *nameItem =
+            new QTableWidgetItem(item.processName);
+
+        auto *timeItem =
+            new QTableWidgetItem(
+                QString::number(item.totalSeconds));
+
+        m_statisticsTable->setItem(row, 0, nameItem);
+        m_statisticsTable->setItem(row, 1, timeItem);
+
+        row++;
     }
 }
 
@@ -72,6 +98,17 @@ void MainWindow::setupUi()
     formLayout->addRow("Путь к БД:", m_databasePathValue);
 
     m_logOutput = new QTextEdit(this);
+    m_statisticsTable = new QTableWidget(this);
+
+    m_statisticsTable->setColumnCount(2);
+
+    QStringList headers;
+    headers << "Приложение"
+            << "Время (сек)";
+
+    m_statisticsTable->setHorizontalHeaderLabels(headers);
+
+    m_statisticsTable->horizontalHeader()->setStretchLastSection(true);
     m_logOutput->setReadOnly(true);
 
     auto *logGroup = new QGroupBox("Лог", this);
@@ -79,6 +116,13 @@ void MainWindow::setupUi()
     logLayout->addWidget(m_logOutput);
 
     mainLayout->addWidget(infoGroup);
+    auto *statsGroup = new QGroupBox("Статистика", this);
+
+    auto *statsLayout = new QVBoxLayout(statsGroup);
+
+    statsLayout->addWidget(m_statisticsTable);
+
+    mainLayout->addWidget(statsGroup);
     mainLayout->addWidget(logGroup);
 }
 

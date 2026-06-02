@@ -1,6 +1,6 @@
 #ifndef MAINWINDOW_H
 #define MAINWINDOW_H
-
+#include <QTableWidget>
 #include "activewindowtracker.h"
 #include "applicationcontroller.h"
 
@@ -36,6 +36,7 @@ private:
     QLabel *m_userStateValue = nullptr;
     QLabel *m_databasePathValue = nullptr;
     QTextEdit *m_logOutput = nullptr;
+    QTableWidget *m_statisticsTable;
 };
 
 #endif // MAINWINDOW_H
