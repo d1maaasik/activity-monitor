@@ -1,10 +1,22 @@
 #ifndef MAINWINDOW_H
 #define MAINWINDOW_H
+#include <QTimer>
+#include <QMainWindow>
 #include <QTableWidget>
+#include <QTabWidget>
+#include <QChartView>
+#include <QSystemTrayIcon>
+#include <QMenu>
+#include <QCloseEvent>
+#include <QLineEdit>
+#include <QSpinBox>
+#include <QPushButton>
+#include <QTimer>
+
+#include "limitsmanager.h"
 #include "activewindowtracker.h"
 #include "applicationcontroller.h"
-
-#include <QMainWindow>
+#include "appusagelimiter.h"
 
 class QLabel;
 class QTextEdit;
@@ -17,6 +29,9 @@ public:
     MainWindow(QWidget *parent = nullptr);
     ~MainWindow();
 
+protected:
+    void closeEvent(QCloseEvent *event) override;
+
 private slots:
     void onWindowInfoUpdated(const WindowInfo &info);
     void onIdleInfoUpdated(quint64 idleSeconds, bool isIdle);
@@ -24,6 +39,8 @@ private slots:
 
 private:
     void setupUi();
+    void setupTray();
+    void loadStatistics();
 
 private:
     ApplicationController *m_controller = nullptr;
@@ -36,7 +53,22 @@ private:
     QLabel *m_userStateValue = nullptr;
     QLabel *m_databasePathValue = nullptr;
     QTextEdit *m_logOutput = nullptr;
-    QTableWidget *m_statisticsTable;
+    QTableWidget *m_statisticsTable = nullptr;
+    QChartView *m_chartView = nullptr;
+    QTabWidget *m_tabWidget = nullptr;
+    QLabel *m_totalTimeLabel = nullptr;
+    QLabel *m_totalAppsLabel = nullptr;
+    QSystemTrayIcon *m_trayIcon = nullptr;
+    QMenu *m_trayMenu = nullptr;
+    AppUsageLimiter *m_usageLimiter = nullptr;
+    QTimer *m_limitTimer = nullptr;
+    QTimer *m_statisticsTimer = nullptr;
+    QTableWidget *m_limitsTable = nullptr;
+    QLineEdit *m_processInput = nullptr;
+    QSpinBox *m_limitInput = nullptr;
+    QPushButton *m_addLimitButton = nullptr;
+    QPushButton *m_removeLimitButton = nullptr;
+
 };
 
 #endif // MAINWINDOW_H
