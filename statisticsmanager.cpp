@@ -150,3 +150,84 @@ QList<WeeklyStats> StatisticsManager::getWeeklyStatistics()
 
     return stats;
 }
+QList<AppStats> StatisticsManager::getTodayStatistics()
+{
+    QList<AppStats> stats;
+
+    QSqlDatabase db =
+        QSqlDatabase::database("activity_connection");
+
+    QSqlQuery query(db);
+
+    QString sql =
+        "SELECT process_name, "
+        "SUM(duration_seconds) as total_time "
+        "FROM activity_sessions "
+        "WHERE DATE(start_time) = DATE('now') "
+        "GROUP BY process_name "
+        "ORDER BY total_time DESC";
+
+    if (!query.exec(sql))
+    {
+        qDebug() << "Failed to get today statistics:"
+                 << query.lastError().text();
+
+        return stats;
+    }
+
+    while (query.next())
+    {
+        AppStats item;
+
+        item.processName =
+            query.value("process_name").toString();
+
+        item.totalSeconds =
+            query.value("total_time").toInt();
+
+        stats.append(item);
+    }
+
+    return stats;
+}
+
+QList<AppStats> StatisticsManager::getWeekStatistics()
+{
+    QList<AppStats> stats;
+
+    QSqlDatabase db =
+        QSqlDatabase::database("activity_connection");
+
+    QSqlQuery query(db);
+
+    QString sql =
+        "SELECT process_name, "
+        "SUM(duration_seconds) as total_time "
+        "FROM activity_sessions "
+        "WHERE start_time >= datetime('now', '-7 day') "
+        "GROUP BY process_name "
+        "ORDER BY total_time DESC";
+
+    if (!query.exec(sql))
+    {
+        qDebug() << "Failed to get week statistics:"
+                 << query.lastError().text();
+
+        return stats;
+    }
+
+    while (query.next())
+    {
+        AppStats item;
+
+        item.processName =
+            query.value("process_name").toString();
+
+        item.totalSeconds =
+            query.value("total_time").toInt();
+
+        stats.append(item);
+    }
+
+    return stats;
+}

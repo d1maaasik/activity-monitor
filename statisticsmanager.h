@@ -30,6 +30,9 @@ public:
     explicit StatisticsManager(QObject *parent = nullptr);
 
     QList<AppStats> getAppStatistics();
+    QList<AppStats> getTodayStatistics();
+    QList<AppStats> getWeekStatistics();
+
     QList<DailyStats> getDailyStatistics();
     QList<WeeklyStats> getWeeklyStatistics();
 };

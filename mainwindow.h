@@ -12,7 +12,8 @@
 #include <QSpinBox>
 #include <QPushButton>
 #include <QTimer>
-
+#include <QFile>
+#include <QTextStream>
 #include "limitsmanager.h"
 #include "activewindowtracker.h"
 #include "applicationcontroller.h"
@@ -68,6 +69,11 @@ private:
     QSpinBox *m_limitInput = nullptr;
     QPushButton *m_addLimitButton = nullptr;
     QPushButton *m_removeLimitButton = nullptr;
+    QPushButton *m_todayButton = nullptr;
+    QPushButton *m_weekButton = nullptr;
+    QPushButton *m_allButton = nullptr;
+    QPushButton *m_reportButton = nullptr;
+    QString m_currentPeriod = "all";
 
 };
 

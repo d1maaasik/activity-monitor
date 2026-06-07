@@ -22,6 +22,8 @@
 #include <QTimer>
 #include <QVBoxLayout>
 #include <QWidget>
+#include <QFile>
+#include <QTextStream>
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -71,6 +73,123 @@ MainWindow::MainWindow(QWidget *parent)
     // =========================
 
     loadStatistics();
+    connect(
+        m_todayButton,
+        &QPushButton::clicked,
+        this,
+        [this]()
+        {
+            m_currentPeriod = "today";
+            loadStatistics();
+        });
+
+    connect(
+        m_weekButton,
+        &QPushButton::clicked,
+        this,
+        [this]()
+        {
+            m_currentPeriod = "week";
+            loadStatistics();
+        });
+
+    connect(
+        m_allButton,
+        &QPushButton::clicked,
+        this,
+        [this]()
+        {
+            m_currentPeriod = "all";
+            loadStatistics();
+        });
+
+    connect(
+        m_reportButton,
+        &QPushButton::clicked,
+        this,
+        [this]()
+        {
+            StatisticsManager statsManager;
+
+            QList<AppStats> stats;
+
+            QString periodText;
+
+            if (m_currentPeriod == "today")
+            {
+                stats =
+                    statsManager.getTodayStatistics();
+
+                periodText =
+                    "Сегодня";
+            }
+            else if (m_currentPeriod == "week")
+            {
+                stats =
+                    statsManager.getWeekStatistics();
+
+                periodText =
+                    "Неделя";
+            }
+            else
+            {
+                stats =
+                    statsManager.getAppStatistics();
+
+                periodText =
+                    "Всё время";
+            }
+
+            QFile file(
+                "activity_report.txt");
+
+            if (!file.open(
+                    QIODevice::WriteOnly
+                    | QIODevice::Text))
+            {
+                return;
+            }
+
+            QTextStream out(&file);
+
+            out << "ACTIVITY MONITOR REPORT\n\n";
+
+            out << "Период: "
+                << periodText
+                << "\n\n";
+
+            int totalSeconds = 0;
+
+            for (const AppStats &item : stats)
+            {
+                totalSeconds +=
+                    item.totalSeconds;
+            }
+
+            out << "Общее время: "
+                << totalSeconds / 60.0
+                << " мин\n";
+
+            out << "Количество приложений: "
+                << stats.size()
+                << "\n\n";
+
+            out << "=========================\n\n";
+
+            for (const AppStats &item : stats)
+            {
+                out
+                    << item.processName
+                    << "   "
+                    << item.totalSeconds / 60.0
+                    << " мин\n";
+            }
+
+            file.close();
+
+            m_logOutput->append(
+                "Отчёт сохранён: activity_report.txt");
+        });
 
     // =========================
     // REALTIME UPDATE
@@ -216,9 +335,38 @@ void MainWindow::setupUi()
     // ANALYTICS TAB
     // =========================
 
-    QHBoxLayout *analyticsLayout =
-        new QHBoxLayout(
+    QVBoxLayout *analyticsMainLayout =
+        new QVBoxLayout(
             analyticsTab);
+
+    QHBoxLayout *periodLayout =
+        new QHBoxLayout();
+
+    m_todayButton =
+        new QPushButton("Сегодня");
+
+    m_weekButton =
+        new QPushButton("Неделя");
+
+    m_allButton =
+        new QPushButton("Всё время");
+
+    m_reportButton =
+        new QPushButton(
+            "Сформировать отчёт");
+
+    periodLayout->addWidget(m_todayButton);
+    periodLayout->addWidget(m_weekButton);
+    periodLayout->addWidget(m_allButton);
+    periodLayout->addWidget(m_reportButton);
+
+    analyticsMainLayout->addLayout(periodLayout);
+
+    QHBoxLayout *analyticsLayout =
+        new QHBoxLayout();
+
+    analyticsMainLayout->addLayout(
+        analyticsLayout);
 
     // LEFT
 
@@ -470,8 +618,23 @@ void MainWindow::loadStatistics()
 {
     StatisticsManager statsManager;
 
-    QList<AppStats> stats =
-        statsManager.getAppStatistics();
+    QList<AppStats> stats;
+
+    if (m_currentPeriod == "today")
+    {
+        stats =
+            statsManager.getTodayStatistics();
+    }
+    else if (m_currentPeriod == "week")
+    {
+        stats =
+            statsManager.getWeekStatistics();
+    }
+    else
+    {
+        stats =
+            statsManager.getAppStatistics();
+    }
 
     m_statisticsTable->setRowCount(
         stats.size());
