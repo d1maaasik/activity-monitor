@@ -1,9 +1,9 @@
 #include "mainwindow.h"
-
 #include "statisticsmanager.h"
 #include "limitsmanager.h"
 #include "appusagelimiter.h"
 
+#include <QStyle>
 #include <QFormLayout>
 #include <QGroupBox>
 #include <QHeaderView>
@@ -814,7 +814,9 @@ void MainWindow::setupTray()
     m_trayIcon =
         new QSystemTrayIcon(this);
 
-    m_trayIcon->setIcon(windowIcon());
+    m_trayIcon->setIcon(
+        style()->standardIcon(
+            QStyle::SP_ComputerIcon));
 
     m_trayMenu =
         new QMenu(this);

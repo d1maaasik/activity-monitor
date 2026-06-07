@@ -19,6 +19,8 @@ void AppUsageLimiter::setTrayIcon(
 
 void AppUsageLimiter::checkLimits()
 {
+    qDebug() << "===== CHECK LIMITS =====";
+
     StatisticsManager statsManager;
 
     QList<AppStats> stats =
@@ -28,6 +30,17 @@ void AppUsageLimiter::checkLimits()
 
     QList<AppLimit> limits =
         limitsManager.getLimits();
+
+    qDebug() << "LIMITS COUNT:"
+             << limits.size();
+
+    for (const AppLimit &limit : limits)
+    {
+        qDebug()
+        << "LIMIT:"
+        << limit.processName
+        << limit.limitMinutes;
+    }
 
     QMap<QString, int> limitsMap;
 
@@ -40,6 +53,12 @@ void AppUsageLimiter::checkLimits()
 
     for (const AppStats &item : stats)
     {
+        qDebug()
+        << "APP:"
+        << item.processName
+        << "SECONDS:"
+        << item.totalSeconds;
+
         if (!limitsMap.contains(
                 item.processName))
         {
@@ -53,8 +72,17 @@ void AppUsageLimiter::checkLimits()
             limitsMap[
                 item.processName];
 
+        qDebug()
+            << "COMPARE:"
+            << item.processName
+            << usedMinutes
+            << limitMinutes;
+
         if (usedMinutes >= limitMinutes)
         {
+            qDebug()
+            << "LIMIT EXCEEDED!";
+
             if (m_notifiedApps.contains(
                     item.processName))
             {
@@ -69,13 +97,17 @@ void AppUsageLimiter::checkLimits()
                 + " мин)";
 
             qDebug() << message;
-
+            qDebug() << "Tray icon pointer:" << m_trayIcon;
             if (m_trayIcon)
             {
+                qDebug()
+                << "SHOWING NOTIFICATION";
+
                 m_trayIcon->showMessage(
                     "Лимит превышен",
                     message,
-                    QSystemTrayIcon::Warning);
+                    QSystemTrayIcon::Warning,
+                    10000);
             }
 
             m_notifiedApps.append(
